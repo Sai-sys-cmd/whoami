@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "whoami",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "exports": {
+    "Room": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // per visitor IP, per minute. generous, because a whole school can share one IP
+  "ratelimits": [
+    { "name": "CREATE_LIMIT", "namespace_id": "7101", "simple": { "limit": 15, "period": 60 } },
+    { "name": "CONNECT_LIMIT", "namespace_id": "7102", "simple": { "limit": 200, "period": 60 } },
+    { "name": "UPLOAD_LIMIT", "namespace_id": "7103", "simple": { "limit": 40, "period": 60 } }
+  ],
+  // off on purpose. request logs would keep room ids and visitor details around
+  "observability": { "enabled": false }
+}
